@@ -10,13 +10,7 @@ const useUserActions = () => {
   /**
    * Validates User form data and returns error messages
    */
-  const validateUserForm = (formData: {
-    name: string;
-    username: string;
-    password: string;
-    confirmPassword: string;
-    role: string;
-  }) => {
+  const validateUserForm = (formData: UserFormInterface, requirePassword: boolean) => {
     const errors = {
       name: "",
       username: "",
@@ -27,7 +21,8 @@ const useUserActions = () => {
 
     if (!formData.name.trim()) errors.name = "Nama wajib diisi.";
     if (!formData.username) errors.username = "Username wajib diisi.";
-    if (formData.password.length < 6) errors.password = "Minimal 6 karakter";
+    if ((requirePassword || formData.password) && formData.password.length < 6)
+      errors.password = "Minimal 6 karakter";
     else if (formData.password.length > 64)
       errors.password = "Maksimal 64 karakter";
     if (formData.password !== formData.confirmPassword)
@@ -55,7 +50,7 @@ const useUserActions = () => {
   }) => {
     setIsSubmitting(true);
 
-    const validationErrors = validateUserForm(formData);
+    const validationErrors = validateUserForm(formData, true);
     setFormErrors(validationErrors);
 
     const hasErrors = Object.values(validationErrors).some((e) => e !== "");
@@ -65,13 +60,8 @@ const useUserActions = () => {
     }
     const toastId = toast.loading("Sedang menambahkan pengguna...");
     try {
-      const formDataToSend = new FormData();
-      formDataToSend.append("name", formData.name);
-      formDataToSend.append("username", formData.username);
-      formDataToSend.append("password", formData.password);
-      formDataToSend.append("role", formData.role);
-
-      const res = await createUser(formDataToSend);
+      const { name, username, password, role, storeIds } = formData;
+      const res = await createUser({ name, username, password, role, storeIds });
       toast.success(MESSAGES.USER.CREATE_SUCCESS || res?.message, {
         id: toastId,
       });
@@ -109,7 +99,7 @@ const useUserActions = () => {
   }) => {
     setIsSubmitting(true);
 
-    const validationErrors = validateUserForm(formData);
+    const validationErrors = validateUserForm(formData, false);
     setFormErrors(validationErrors);
 
     const hasErrors = Object.values(validationErrors).some((e) => e !== "");
@@ -119,14 +109,8 @@ const useUserActions = () => {
     }
     const toastId = toast.loading("Sedang memperbarui pengguna...");
     try {
-      const formDataToSend = new FormData();
-      formDataToSend.append("userId", formData.userId?.toString() || "");
-      formDataToSend.append("name", formData.name);
-      formDataToSend.append("username", formData.username);
-      formDataToSend.append("password", formData.password);
-      formDataToSend.append("role", formData.role);
-
-      const res = await updateUser(userId, formDataToSend);
+      const { name, username, password, role, storeIds } = formData;
+      const res = await updateUser(userId, { name, username, password: password || undefined, role, storeIds });
       toast.success(MESSAGES.USER.UPDATE_SUCCESS || res?.message, {
         id: toastId,
       });

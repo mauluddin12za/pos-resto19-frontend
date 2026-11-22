@@ -55,6 +55,7 @@ export interface UserFormInterface {
   password: string;
   confirmPassword: string;
   role: string;
+  storeIds: string[];
 }
 
 export interface CategoryFilterInterface {
@@ -129,6 +130,7 @@ export interface CartItemInterface {
   id: number;
   // unique cart entry id so multiple same-menu items are distinct
   uid: string;
+  orderDetailId?: number;
   imageUrl: string;
   name: string;
   price: number;
@@ -167,6 +169,7 @@ export interface UserInterface {
   username: string;
   password: string;
   role: string;
+  storeIds: string[];
   createdAt: string;
 }
 

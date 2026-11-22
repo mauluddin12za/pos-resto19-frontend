@@ -1,13 +1,10 @@
 import axios, { AxiosResponse } from "axios";
-import { refreshAccessToken, logout } from "./auth";
+import { refreshAccessToken } from "./auth";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_MY_BACKEND_URL as string;
 
 const axiosInstance = axios.create({
    baseURL: API_BASE_URL,
-   headers: {
-      "Content-type": "multipart/form-data",
-   },
    withCredentials: true,
 });
 
@@ -19,7 +16,7 @@ axiosInstance.interceptors.response.use(
 
       if (
          error.response &&
-         (error.response.status === 401 || error.response.status === 403) &&
+         error.response.status === 401 &&
          !originalRequest._retry
       ) {
          originalRequest._retry = true;
@@ -28,7 +25,6 @@ axiosInstance.interceptors.response.use(
             await refreshAccessToken();
             return axiosInstance(originalRequest);
          } catch (err: any) {
-            logout();
             return Promise.reject(
                error instanceof Error
                   ? error

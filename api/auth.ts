@@ -1,27 +1,10 @@
-import axios, { AxiosResponse } from "axios";
+import axios from "axios";
 import axiosInstance from "./axiosInstance";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_MY_BACKEND_URL as string;
 
-export const refreshAccessToken = async (): Promise<string | null> => {
-   try {
-      const res: AxiosResponse<{ accessToken: string }> = await axios.post(
-         `${API_BASE_URL}/auth/token`,
-         {},
-         {
-            withCredentials: true,
-         }
-      );
-
-      const accessToken = res.data.accessToken;
-      if (accessToken) {
-         return accessToken;
-      }
-      return null;
-   } catch (error: any) {
-      console.error("Failed to refresh access token:", error.message || error);
-      return null;
-   }
+export const refreshAccessToken = async (): Promise<void> => {
+   await axios.post(`${API_BASE_URL}/auth/token`, {}, { withCredentials: true });
 };
 
 // Login user

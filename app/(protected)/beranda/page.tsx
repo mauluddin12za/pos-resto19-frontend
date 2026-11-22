@@ -35,7 +35,7 @@ export default function Page() {
   const categoryFilters = { page: 1, pageSize: 100 };
   const { categories, isLoading: loadingCategories } =
     useCategories(categoryFilters);
-  const { menus, isLoading: loadingMenus } = useMenus(filters);
+  const { menus, isLoading: loadingMenus, mutate: refreshMenus } = useMenus(filters);
   const handleCategoryClick = useCallback((categoryId: number | null) => {
     setFilters((prev) => ({
       ...prev,
@@ -68,7 +68,11 @@ export default function Page() {
     stockMessage,
   } = useCart();
 
-  const { orders, mutate } = useOrders();
+  const { orders, mutate: refreshOrders } = useOrders();
+  const refreshCheckout = () => {
+    void refreshOrders();
+    void refreshMenus();
+  };
   // Handle Checkout
   const { handleOrder, isSubmitting: isOrderSubmitting } = useOrderActions();
   const [IsCartOpen, setIsCartOpen] = useState(false);
@@ -122,7 +126,7 @@ export default function Page() {
             onQuantityChange={handleQuantityChange}
             onPriceChange={handlePriceChange}
             onNotesChange={handleNotesChange}
-            onOrder={() => handleOrder(cart, setCart, mutate, closeCart)}
+            onOrder={() => handleOrder(cart, setCart, refreshCheckout, closeCart)}
             stockMessage={stockMessage}
             closeCart={closeCart}
             isSubmitting={isOrderSubmitting}
@@ -139,7 +143,7 @@ export default function Page() {
               onQuantityChange={handleQuantityChange}
               onPriceChange={handlePriceChange}
               onNotesChange={handleNotesChange}
-              onOrder={() => handleOrder(cart, setCart, mutate, closeCart)}
+              onOrder={() => handleOrder(cart, setCart, refreshCheckout, closeCart)}
               stockMessage={stockMessage}
               closeCart={closeCart}
               isSubmitting={isOrderSubmitting}

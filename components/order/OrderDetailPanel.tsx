@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { OrderInterface, UserInterface } from "@/types";
 import { priceFormat } from "@/utils/priceFormat";
 import PaymentStatus from "../payment/PaymentStatus";
@@ -22,6 +22,102 @@ interface Props {
   order: OrderInterface & { user: UserInterface };
   mutate: () => void;
 }
+
+/** Quick-select denominations (IDR) */
+const DENOMINATIONS = [2000, 5000, 10000, 20000, 50000, 100000];
+
+const CashCalculator = ({ total }: { total: number }) => {
+  const [cashReceived, setCashReceived] = useState<string>("");
+
+  useEffect(() => {
+    setCashReceived("");
+  }, [total]);
+
+  const cashNumber = Number(cashReceived.replace(/\D/g, "")) || 0;
+  const change = cashNumber - total;
+  const isEnough = cashNumber >= total;
+
+  const handleInput = (value: string) => {
+    const digits = value.replace(/\D/g, "");
+    setCashReceived(digits ? Number(digits).toLocaleString("id-ID") : "");
+  };
+
+  const addDenomination = (denom: number) => {
+    const current = Number(cashReceived.replace(/\D/g, "")) || 0;
+    setCashReceived((current + denom).toLocaleString("id-ID"));
+  };
+
+  return (
+    <div className="rounded-2xl border border-border bg-muted/40 p-4 flex flex-col gap-3">
+      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+        Kalkulator Kembalian (Tunai)
+      </p>
+
+      {/* Quick denomination buttons */}
+      <div className="grid grid-cols-3 gap-1.5">
+        {DENOMINATIONS.map((d) => (
+          <button
+            key={d}
+            type="button"
+            onClick={() => addDenomination(d)}
+            className="text-xs border border-border rounded-lg px-2 py-1.5 bg-background hover:bg-primary/10 hover:border-primary transition-colors cursor-pointer text-foreground"
+          >
+            +{priceFormat(d)}
+          </button>
+        ))}
+      </div>
+
+      {/* Cash received input */}
+      <div className="flex items-center gap-2">
+        <span className="text-xs text-muted-foreground shrink-0">Rp</span>
+        <input
+          type="text"
+          inputMode="numeric"
+          value={cashReceived}
+          onChange={(e) => handleInput(e.target.value)}
+          placeholder="0"
+          className="flex-1 border border-border rounded-lg px-3 py-1.5 text-sm text-right bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
+        />
+        <button
+          type="button"
+          onClick={() => setCashReceived(total.toLocaleString("id-ID"))}
+          className="text-xs border border-border rounded-lg px-2.5 py-1.5 bg-background hover:bg-green-50 hover:border-green-400 hover:text-green-700 text-muted-foreground transition-colors cursor-pointer shrink-0"
+          title="Uang pas"
+        >
+          Pas
+        </button>
+        <button
+          type="button"
+          onClick={() => setCashReceived("")}
+          className="text-xs border border-border rounded-lg px-2.5 py-1.5 bg-background hover:bg-destructive/10 hover:border-destructive hover:text-destructive text-muted-foreground transition-colors cursor-pointer shrink-0"
+          title="Reset"
+        >
+          ✕
+        </button>
+      </div>
+
+      {/* Change result */}
+      <div
+        className={`flex justify-between items-center rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
+          cashNumber === 0
+            ? "bg-muted text-muted-foreground"
+            : isEnough
+              ? "bg-green-50 text-green-700 border border-green-200"
+              : "bg-destructive/10 text-destructive border border-destructive/25"
+        }`}
+      >
+        <span>Kembalian</span>
+        <span>
+          {cashNumber === 0
+            ? "—"
+            : isEnough
+              ? `Rp ${priceFormat(change)}`
+              : `Kurang Rp ${priceFormat(Math.abs(change))}`}
+        </span>
+      </div>
+    </div>
+  );
+};
 
 const OrderDetailPanel = ({ order, mutate }: Props) => {
   const [modalState, setModalState] = useState<{
@@ -61,7 +157,7 @@ const OrderDetailPanel = ({ order, mutate }: Props) => {
   return (
     <>
       {/* ================= DETAIL UI (YOUR STYLE) ================= */}
-      <aside className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)] sticky top-0">
+      <aside className="rounded-2xl border border-border bg-card p-5 shadow-(--shadow-card) sticky top-0">
         {/* HEADER */}
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">Pesanan #{order.orderId}</h2>
@@ -201,6 +297,9 @@ const OrderDetailPanel = ({ order, mutate }: Props) => {
               setPaymentMethod={setPaymentMethod}
               paymentOptions={paymentOptions}
             />
+
+            {/* Cash change calculator — only for CASH */}
+            {paymentMethod === "CASH" && <CashCalculator total={order.total} />}
           </div>
         </Modal>
       )}

@@ -2,8 +2,8 @@ import axiosInstance from "./axiosInstance";
 import useSWR from "swr";
 
 // Fetch all users
-export const fetchUsers = async () => {
-  const response = await axiosInstance.get("/users");
+export const fetchUsers = async (page: number) => {
+  const response = await axiosInstance.get("/users", { params: { page } });
   return response.data; // 👈 unified with other modules
 };
 
@@ -37,8 +37,8 @@ export const deleteUser = async (id: string | number) => {
   return response.data;
 };
 
-export const useUsers = () => {
-  const { data, error, mutate } = useSWR("users", fetchUsers, {
+export const useUsers = (page = 1) => {
+  const { data, error, mutate } = useSWR(["users", page], ([, page]) => fetchUsers(page), {
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
   });

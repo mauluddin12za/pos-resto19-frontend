@@ -22,10 +22,8 @@ export default function ProductCard({
     .filter((item) => item.id === product.menuId)
     .reduce((sum, item) => sum + item.quantity, 0);
 
-  // Always add a new cart entry when clicking Order (do not merge/increment existing item here).
-  // We mark the product as isCustomPrice to force useCart to create a new entry instead of merging.
   const handleAdd = () => {
-    onAddToCart({ product: { ...product, isCustomPrice: true } as MenuInterface });
+    onAddToCart({ product, forceNew: true });
   };
 
   return (

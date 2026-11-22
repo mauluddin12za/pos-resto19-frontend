@@ -36,7 +36,7 @@ const useOrderActions = () => {
         JSON.stringify(
           cart.cartItems.map((item) => ({
             menuId: item.id,
-            price: item.price,
+            price: item.isCustomPrice ? item.price : undefined,
             quantity: item.quantity,
             notes: item.notes,
           })),
@@ -46,7 +46,6 @@ const useOrderActions = () => {
       await createOrder(formData);
 
       setCart({ total: "0", cartItems: [] });
-      localStorage.removeItem("cart");
 
       toast.success(MESSAGES.ORDER.CREATE_SUCCESS, {
         id: toastId,
@@ -88,7 +87,8 @@ const useOrderActions = () => {
         JSON.stringify(
           updatedItems.map((item) => ({
             menuId: item.id,
-            price: item.price,
+            orderDetailId: item.orderDetailId,
+            price: item.isCustomPrice ? item.price : undefined,
             quantity: item.quantity,
             notes: item.notes,
           })),

@@ -11,6 +11,8 @@ import { UserFormInterface, UserInterface } from "@/types";
 import UserForm from "@/components/user/UserForm";
 import useUserActions from "@/hooks/useUserActions";
 import { Button } from "@/components/ui/Button";
+import Pagination from "@/components/ui/Pagination";
+import { useStore } from "@/context/StoreContext";
 
 type DialogState =
   | { mode: "closed" }
@@ -26,6 +28,7 @@ const emptyForm: UserFormInterface = {
   password: "",
   confirmPassword: "",
   role: "",
+  storeIds: [],
 };
 
 const mapUserToForm = (record: UserInterface) => ({
@@ -34,10 +37,13 @@ const mapUserToForm = (record: UserInterface) => ({
   password: "",
   confirmPassword: "",
   role: record.role,
+  storeIds: record.storeIds,
 });
 
 export default function Page() {
-  const { users, isLoading, mutate } = useUsers();
+  const { activeStore } = useStore();
+  const [page, setPage] = useState(1);
+  const { users, isLoading, mutate } = useUsers(page);
   const [dialog, setDialog] = useState<DialogState>({ mode: "closed" });
   const [formData, setFormData] = useState(emptyForm);
   const [formErrors, setFormErrors] = useState<FormErrors>({});
@@ -45,7 +51,7 @@ export default function Page() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const openCreate = () => {
-    setFormData(emptyForm);
+    setFormData({ ...emptyForm, storeIds: [activeStore.storeId] });
     setFormErrors({});
     setDialog({ mode: "create" });
   };
@@ -71,6 +77,15 @@ export default function Page() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   }, []);
 
+  const handleStoreChange = (storeId: string, checked: boolean) => {
+    setFormData((previous) => ({
+      ...previous,
+      storeIds: checked
+        ? [...previous.storeIds, storeId]
+        : previous.storeIds.filter((id) => id !== storeId),
+    }));
+  };
+
   const { handleAddUser, handleEditUser, handleDeleteUser } = useUserActions();
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -85,7 +100,7 @@ export default function Page() {
       });
     } else if (dialog.mode === "edit") {
       await handleEditUser({
-        userId: Number(formData.userId),
+        userId: dialog.record.userId,
         formData,
         setIsSubmitting,
         setFormErrors,
@@ -96,8 +111,9 @@ export default function Page() {
   };
 
   const submitDeleteUser = async () => {
+    if (dialog.mode !== "delete") return;
     await handleDeleteUser({
-      userId: Number(formData.userId),
+      userId: dialog.record.userId,
       setIsDeleting: setIsSubmitting,
       closeDeleteModal: close,
       mutate,
@@ -111,6 +127,7 @@ export default function Page() {
         description="Kelola akun staff dan hak akses"
         actions={
           <button
+            type="button"
             onClick={openCreate}
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-card)] hover:opacity-90 transition cursor-pointer"
           >
@@ -126,6 +143,11 @@ export default function Page() {
           openEdit={openEdit}
           openDelete={openDelete}
         />
+        {users?.pagination?.totalPages > 1 && (
+          <div className="mt-4">
+            <Pagination {...users.pagination} isLoading={isLoading} onPageChange={setPage} />
+          </div>
+        )}
       </PageShell>
 
       <Modal
@@ -171,6 +193,7 @@ export default function Page() {
           formData={formData}
           formErrors={formErrors}
           handleChange={handleChange}
+          handleStoreChange={handleStoreChange}
           handleSubmit={handleSubmit}
           setShowPwd={setShowPwd}
           showPwd={showPwd}

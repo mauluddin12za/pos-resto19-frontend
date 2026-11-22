@@ -1,9 +1,10 @@
 import React from "react";
-import LoadingButton from "../ui/LoadingButton";
 import { FormInput } from "../ui/FormInput";
 import { Field } from "../ui/Field";
 import { FormSelect } from "../ui/FormSelect";
 import { ChevronDown, Eye, EyeOff } from "lucide-react";
+import { useStore } from "@/context/StoreContext";
+import type { UserFormInterface } from "@/types";
 
 interface formErrors {
   name?: string;
@@ -13,7 +14,7 @@ interface formErrors {
   role?: string;
 }
 interface UserFormProps {
-  formData: any;
+  formData: UserFormInterface;
   dialog: any;
   showPwd: boolean;
   setShowPwd: React.Dispatch<React.SetStateAction<boolean>>;
@@ -23,6 +24,7 @@ interface UserFormProps {
     >,
   ) => void;
   handleSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
+  handleStoreChange: (storeId: string, checked: boolean) => void;
   formErrors: formErrors;
 }
 
@@ -33,9 +35,11 @@ const UserForm = ({
   setShowPwd,
   handleChange,
   handleSubmit,
+  handleStoreChange,
   formErrors,
 }: UserFormProps) => {
   const userRole = ["admin", "superadmin"];
+  const { stores } = useStore();
   return (
     <div className="max-w-sm mx-auto bg-white rounded-lg overflow-hidden px-5 pb-5">
       <form id="user-form" onSubmit={handleSubmit} className="space-y-5">
@@ -105,11 +109,27 @@ const UserForm = ({
           </Field>
         </div>
 
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">Akses toko</legend>
+          {formData.role === "superadmin"
+            ? <p className="text-sm text-muted-foreground">Superadmin memiliki akses ke semua toko.</p>
+            : stores.map(({ storeId, name }) => (
+              <label key={storeId} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={formData.storeIds.includes(storeId)}
+                  onChange={(event) => handleStoreChange(storeId, event.target.checked)}
+                />
+                {name} ({storeId})
+              </label>
+            ))}
+        </fieldset>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label={dialog.mode === "edit" ? "Password Baru" : "Password"}
             htmlFor="password"
-            required
+            required={dialog.mode === "create"}
             error={formErrors.password}
             hint={
               dialog.mode === "edit"
@@ -152,7 +172,7 @@ const UserForm = ({
           <Field
             label="Konfirmasi Password"
             htmlFor="confirmPassword"
-            required
+            required={dialog.mode === "create"}
             error={formErrors.confirmPassword}
           >
             <FormInput

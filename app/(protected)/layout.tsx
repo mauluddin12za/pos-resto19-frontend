@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { StoreProvider } from "@/context/StoreContext";
 
 export default async function ProtectedLayout({
   children,
@@ -14,5 +15,5 @@ export default async function ProtectedLayout({
     redirect("/login");
   }
 
-  return <>{children}</>;
+  return <StoreProvider>{children}</StoreProvider>;
 }

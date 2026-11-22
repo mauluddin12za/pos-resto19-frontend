@@ -25,6 +25,7 @@ interface EditOrderModalProps {
 
 interface EditLine {
   id: number;
+  orderDetailId?: number;
   menuId: number;
   name: string;
   imageUrl: string;
@@ -56,6 +57,7 @@ const EditOrderModal = ({
     setLines(
       selectedOrder.orderDetails.map((item, index) => ({
         id: Date.now() + index,
+        orderDetailId: item.orderDetailId,
         menuId: item.menu.menuId,
         name: item.menu.menuName,
         imageUrl: item.menu.menuImageUrl,
@@ -108,6 +110,7 @@ const EditOrderModal = ({
         line.id === id
           ? {
               ...line,
+              orderDetailId: menuId === line.menuId ? line.orderDetailId : undefined,
               menuId,
               name: menu.menuName,
               imageUrl: menu.menuImageUrl,
@@ -148,6 +151,7 @@ const EditOrderModal = ({
 
     const cartItems = lines.map((line) => ({
       uid: String(line.id),
+      orderDetailId: line.orderDetailId,
       id: line.menuId,
       name: line.name,
       imageUrl: line.imageUrl,

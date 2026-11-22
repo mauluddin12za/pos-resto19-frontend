@@ -10,6 +10,7 @@ import {
   ListOrdered,
   LayoutGrid,
   Users,
+  Store,
   LogOut,
   ArrowLeft,
   Wallet,
@@ -27,7 +28,7 @@ const active = "bg-primary-soft text-primary";
 
 export default function Sidebar() {
   const { user, handleLogout, isLoading } = useAuth();
-  const userRole = user?.role ?? "superadmin";
+  const userRole = user?.role;
   const pathname = usePathname();
   const router = useRouter();
 
@@ -77,6 +78,12 @@ export default function Sidebar() {
       href: "/pengguna",
       roles: ["superadmin"],
     },
+    {
+      label: "Toko",
+      icon: Store,
+      href: "/toko",
+      roles: ["superadmin"],
+    },
   ];
 
   const handleLogoutClick = async () => {
@@ -106,7 +113,7 @@ export default function Sidebar() {
         {/* NAVIGATION */}
         <nav className="flex flex-col gap-1">
           {navItems
-            .filter((item) => item.roles.includes(userRole))
+            .filter((item) => userRole && item.roles.includes(userRole))
             .map(({ label, icon: Icon, href }) => {
               const isActive = pathname === href;
 

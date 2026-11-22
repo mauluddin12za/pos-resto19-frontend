@@ -1,7 +1,8 @@
 import { AddToCartPayload, CartInterface, CartItemInterface } from "@/types";
 import { useEffect, useState } from "react";
+import { useStore } from "@/context/StoreContext";
 
-const STORAGE_KEY = "cart";
+const LEGACY_CART_KEY = "cart";
 
 const safeParseCart = (value: string | null): CartInterface => {
   try {
@@ -52,26 +53,29 @@ const generateUid = () =>
     : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
 const useCart = () => {
-  const [cart, setCart] = useState<CartInterface>({
-    total: "0",
-    cartItems: [],
+  const { activeStore } = useStore();
+  const storageKey = `cart:${activeStore.storeId}`;
+  const [cart, setCart] = useState<CartInterface>(() => {
+    try {
+      const stored = localStorage.getItem(storageKey);
+      return safeParseCart(stored ?? (activeStore.storeId === "store-1"
+        ? localStorage.getItem(LEGACY_CART_KEY) : null));
+    } catch {
+      return safeParseCart(null);
+    }
   });
 
   const [stockMessage, setStockMessage] = useState("");
   const [priceMessage, setPriceMessage] = useState("");
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    setCart(safeParseCart(stored));
-  }, []);
-
-  useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+      localStorage.setItem(storageKey, JSON.stringify(cart));
+      if (activeStore.storeId === "store-1") localStorage.removeItem(LEGACY_CART_KEY);
     } catch (err) {
       console.error("Failed to save cart", err);
     }
-  }, [cart]);
+  }, [activeStore.storeId, cart, storageKey]);
 
   const handleAddToCart = ({ product, price, notes, forceNew }: AddToCartPayload) => {
     setStockMessage("");

@@ -23,9 +23,10 @@ const PROTECTED_ROUTES = [
   "/menu",
   "/kategori",
   "/pengguna",
+  "/toko",
 ];
 
-const ADMIN_ROUTES = ["/kategori", "/pengguna"];
+const ADMIN_ROUTES = ["/kategori", "/pengguna", "/toko"];
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -68,5 +69,6 @@ export const config = {
     "/menu/:path*",
     "/kategori/:path*",
     "/pengguna/:path*",
+    "/toko/:path*",
   ],
 };
