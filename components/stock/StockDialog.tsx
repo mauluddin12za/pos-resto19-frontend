@@ -7,7 +7,6 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { FormInput } from "@/components/ui/FormInput";
-import { FormSelect } from "@/components/ui/FormSelect";
 import { FormTextarea } from "@/components/ui/FormTextarea";
 import Modal from "@/components/ui/Modal";
 
@@ -87,12 +86,20 @@ export default function StockDialog({ state, storeId, onClose, onSaved }: {
           {state.kind === "movement" && (
             <>
               <p className="text-sm text-muted-foreground">Stok tersedia {state.item.stock.toLocaleString("id-ID")} {state.item.unit}</p>
-              <Field label="Jenis mutasi" htmlFor="stock-direction">
-                <FormSelect id="stock-direction" name="direction">
-                  <option value="in">Stok masuk</option>
-                  <option value="out">Stok keluar</option>
-                </FormSelect>
-              </Field>
+              <fieldset>
+                <legend className="mb-1.5 text-sm font-semibold text-foreground">Jenis mutasi</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { value: "in", label: "Stok masuk" },
+                    { value: "out", label: "Stok keluar" },
+                  ].map(({ value, label }) => (
+                    <label key={value} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium hover:bg-secondary has-checked:border-primary has-checked:bg-primary-soft has-checked:text-primary has-disabled:cursor-not-allowed">
+                      <input type="radio" name="direction" value={value} defaultChecked={value === "in"} className="size-4 shrink-0 accent-primary" />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <Field label="Jumlah" htmlFor="stock-amount" required>
                 <FormInput id="stock-amount" name="amount" type="number" min={1} max={MAX_STOCK} required />
               </Field>
