@@ -8,6 +8,7 @@ import {
   ClipboardList,
   BarChart3,
   ListOrdered,
+  Package,
   LayoutGrid,
   Users,
   Store,
@@ -67,6 +68,12 @@ export default function Sidebar() {
       roles: ["admin", "superadmin"],
     },
     {
+      label: "Stok",
+      icon: Package,
+      href: "/stok",
+      roles: ["admin", "superadmin"],
+    },
+    {
       label: "Kategori",
       icon: LayoutGrid,
       href: "/kategori",
@@ -109,9 +116,9 @@ export default function Sidebar() {
 
   return (
     <>
-      <aside className="flex w-20 flex-col items-center justify-between border-r border-border bg-card py-4 px-1.5">
+      <aside className="flex w-20 shrink-0 flex-col items-center justify-between border-r border-border bg-card py-4 px-1.5">
         {/* NAVIGATION */}
-        <nav className="flex flex-col gap-1">
+        <nav className="flex min-h-0 flex-col gap-1 overflow-y-auto">
           {navItems
             .filter((item) => userRole && item.roles.includes(userRole))
             .map(({ label, icon: Icon, href }) => {
